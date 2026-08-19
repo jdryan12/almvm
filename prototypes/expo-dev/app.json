@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "expo-dev-prototype",
+    "slug": "expo-dev-prototype",
+    "platforms": ["web"],
+    "web": {
+      "output": "static"
+    }
+  }
+}

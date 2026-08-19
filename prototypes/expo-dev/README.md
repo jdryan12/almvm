@@ -33,3 +33,26 @@ Everything below is invented for the mockup:
 - Both email forms validate and show an inline success state only. No endpoint.
 - Nav links all point at on-page anchors.
 - `hello@expo.dev` in the sub-CTA is a placeholder address.
+
+## Deploying to EAS Hosting
+
+This folder is a deploy-ready static site: `dist/index.html` is the whole page, and
+`app.json` is the minimal Expo config EAS Hosting needs. Run these from this folder
+on a machine that can reach the Expo API:
+
+```
+npx eas-cli@latest login
+npx eas-cli@latest init      # links the Expo project, writes extra.eas.projectId
+npx eas-cli@latest deploy --prod
+```
+
+`eas deploy` reads `dist` by default, so no `--export-dir` is needed. Drop `--prod`
+to get a preview URL instead of the production alias, or use `--alias <name>` for a
+named preview.
+
+There is no build step. `dist/index.html` is hand-written and self-contained, so
+`npx expo export` is not part of this flow. Edit the file and re-run `eas deploy`.
+
+Note: this could not be deployed from the Claude Code session that wrote it. That
+sandbox's egress policy denies `api.expo.dev` (403 on CONNECT), so `eas` cannot
+reach Expo from there regardless of credentials.

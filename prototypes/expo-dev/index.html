@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expo: Mobile AI infrastructure to build beautiful apps</title>
+<meta name="description" content="Skills, MCP and evals, agentic testing, simulators and Mac machines, deployment, and monitoring for teams building mobile apps with agents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000000;
+    --card: #181A1B;
+    --card-2: #1E2024;
+    --node: #1E2024;
+    --node-border: #2E3035;
+    --btn-secondary: #212225;
+    --heading: #EDEFF0;
+    --body: #B0B4BA;
+    --muted: #7C818B;
+    --faint: #4A4D55;
+    --border: #2A2C30;
+    --badge-bg: #143F6E;
+    --badge-text: #7DB8FF;
+    --accent: #476CFF;
+    --accent-border: #335CFF;
+    --green: #22BE52;
+    --green-bg: #143F22;
+    --red: #E63333;
+    --code-bg: #0D0F10;
+    --syn-blue: #7DB8FF;
+    --syn-green: #7DFF9E;
+    --syn-purple: #C792EA;
+    --syn-gray: #5A5E6A;
+    --font: 'Inter', 'Inter Fallback', system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+
+  body {
+    background: var(--bg);
+    color: var(--body);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ============ Nav ============ */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(0,0,0,0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(42,44,48,0.6);
+  }
+  .nav-inner { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .logo { display: flex; align-items: center; gap: 10px; color: var(--heading); font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+  .logo-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--heading); color: #000; display: grid; place-items: center; font-weight: 600; font-size: 15px; }
+  .nav-links { display: flex; align-items: center; gap: 26px; margin-right: auto; margin-left: 12px; font-size: 14px; color: var(--muted); }
+  .nav-links a { transition: color .15s ease; }
+  .nav-links a:hover { color: var(--heading); }
+  .nav-right { display: flex; align-items: center; gap: 18px; }
+  .nav-login { font-size: 14px; color: var(--muted); }
+  .nav-login:hover { color: var(--heading); }
+  .nav-cta {
+    height: 36px; padding: 0 18px; display: inline-flex; align-items: center;
+    background: #fff; color: #111213; border-radius: 36px;
+    font-size: 14px; font-weight: 500;
+    box-shadow: 0 1px 2px rgba(14,18,27,0.06), inset 0 0 0 1px var(--accent-border);
+    transition: transform .15s ease;
+  }
+  .nav-cta:hover { transform: translateY(-1px); }
+
+  /* ============ Hero ============ */
+  .hero { text-align: center; padding: 88px 0 0; position: relative; }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -120px; left: 50%;
+    width: min(900px, 150vw); height: 600px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(71,108,255,0.10) 0%, rgba(0,200,130,0.05) 40%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero > * { position: relative; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--badge-bg); color: var(--badge-text);
+    border-radius: 16px; padding: 5px 14px;
+    font-size: 13px; font-weight: 500; margin-bottom: 28px;
+  }
+  .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--badge-text); animation: blink 2.4s ease infinite; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  h1 {
+    color: var(--heading);
+    font-size: 62px; line-height: 1.04; font-weight: 600;
+    letter-spacing: -0.028em;
+    max-width: 860px; margin: 0 auto 22px;
+  }
+  .hero p.sub { font-size: 19px; color: var(--body); max-width: 620px; margin: 0 auto 34px; }
+
+  .waitlist { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; max-width: 480px; margin: 0 auto; }
+  .waitlist input {
+    flex: 1 1 240px; height: 48px; padding: 0 18px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 48px;
+    color: var(--heading); font-family: var(--font); font-size: 15px; outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .waitlist input::placeholder { color: var(--muted); }
+  .waitlist input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(71,108,255,0.18); }
+  .btn-primary {
+    height: 48px; padding: 0 26px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #fff; color: #111213; border: none; border-radius: 48px;
+    font-family: var(--font); font-size: 15px; font-weight: 500; cursor: pointer;
+    box-shadow: 0 1px 2px rgba(14,18,27,0.06), inset 0 0 0 1px var(--accent-border);
+    transition: transform .15s ease, opacity .15s ease; white-space: nowrap;
+  }
+  .btn-primary:hover { transform: translateY(-1px); }
+  .btn-primary:focus-visible, .waitlist input:focus-visible, .nav-cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sub-cta { margin-top: 16px; font-size: 14px; color: var(--muted); }
+  .sub-cta a { color: var(--badge-text); }
+  .sub-cta a:hover { text-decoration: underline; }
+  .form-note { margin-top: 12px; font-size: 13px; color: var(--muted); min-height: 18px; }
+  .form-note.success { color: var(--green); }
+
+  /* ============ Demo card ============ */
+  .demo-outer { padding: 64px 0 96px; position: relative; }
+  .demo-outer::after {
+    content: "";
+    position: absolute; bottom: 0; left: 50%;
+    width: min(760px, 140vw); height: 380px; transform: translateX(-50%);
+    background: radial-gradient(ellipse at bottom, rgba(0,200,130,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .demo-card {
+    position: relative; z-index: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 40px 120px rgba(0,0,0,0.6);
+    text-align: left;
+  }
+  .demo-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .demo-head-left { display: flex; align-items: center; gap: 14px; }
+  .dots { display: flex; gap: 6px; }
+  .dots span { width: 10px; height: 10px; border-radius: 50%; background: #2E3035; }
+  .demo-title { font-size: 13px; color: var(--body); font-family: var(--mono); }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 500;
+    padding: 3px 10px; border-radius: 12px;
+    background: var(--badge-bg); color: var(--badge-text);
+    transition: background .4s ease, color .4s ease;
+  }
+  .status-pill .sdot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .status-pill.running .sdot { animation: blink 1.2s ease infinite; }
+  .status-pill.succeeded { background: var(--green-bg); color: var(--green); }
+
+  .demo-body {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    min-height: 460px;
+  }
+
+  /* Terminal side */
+  .term {
+    background: var(--code-bg);
+    padding: 24px 26px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 2.05;
+    border-right: 1px solid var(--border);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .term-line { opacity: 0; transform: translateY(4px); transition: opacity .35s ease, transform .35s ease; display: flex; gap: 10px; align-items: baseline; white-space: pre-wrap; }
+  .term-line.show { opacity: 1; transform: translateY(0); }
+  .term-line .sym { width: 14px; flex: none; text-align: center; }
+  .sym-cmd { color: var(--syn-gray); }
+  .sym-ok { color: var(--green); }
+  .sym-err { color: var(--red); }
+  .sym-run { color: var(--syn-blue); display: inline-block; }
+  .term-line.active .sym-run { animation: spinChar 0.9s steps(4) infinite; }
+  @keyframes spinChar { 0% {opacity:1} 50% {opacity:0.3} 100% {opacity:1} }
+  .t-cmd { color: var(--heading); }
+  .t-cmd .flag { color: var(--syn-purple); }
+  .t-dim { color: var(--syn-gray); }
+  .t-body { color: var(--body); }
+  .t-val { color: var(--syn-green); }
+  .t-key { color: var(--syn-blue); }
+  .t-err { color: var(--red); }
+  .recording-chip {
+    margin-top: auto;
+    display: inline-flex; align-items: center; gap: 8px;
+    align-self: flex-start;
+    background: var(--card-2);
+    border: 1px solid var(--node-border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    color: var(--heading);
+    opacity: 0; transform: translateY(6px);
+    transition: opacity .4s ease, transform .4s ease;
+  }
+  .recording-chip.show { opacity: 1; transform: translateY(0); }
+  .recording-chip .rec-icon { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+  .recording-chip .arrow { color: var(--muted); }
+  .recording-chip .pr { color: var(--syn-blue); }
+
+  /* Simulator side */
+  .simside {
+    display: grid; place-items: center;
+    padding: 32px 24px;
+    background:
+      radial-gradient(ellipse at 50% 120%, rgba(0,200,130,0.08), transparent 60%),
+      linear-gradient(180deg, #141617 0%, #101112 100%);
+    position: relative;
+  }
+  .phone {
+    width: 232px; height: 400px;
+    background: #050607;
+    border-radius: 36px;
+    border: 1px solid #2E3035;
+    box-shadow: 0 0 0 6px #16181a, 0 24px 60px rgba(0,0,0,0.55);
+    position: relative;
+    overflow: hidden;
+  }
+  .notch {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 74px; height: 20px; background: #16181a; border-radius: 12px; z-index: 5;
+  }
+  .screen {
+    position: absolute; inset: 6px;
+    border-radius: 30px;
+    background: #0B0C0D;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .app-bar { padding: 40px 18px 12px; }
+  .app-title { color: var(--heading); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .app-sub { color: var(--faint); font-size: 10.5px; margin-top: 2px; font-family: var(--mono); }
+  .app-body { flex: 1; padding: 8px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .sk-row { height: 44px; border-radius: 10px; background: #16181A; border: 1px solid #202226; display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+  .sk-thumb { width: 26px; height: 26px; border-radius: 7px; background: #202328; flex: none; }
+  .sk-lines { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+  .sk-line { height: 6px; border-radius: 3px; background: #23262B; }
+  .sk-line.short { width: 55%; }
+  .buy-btn {
+    margin-top: auto; margin-bottom: 18px;
+    height: 42px; border-radius: 12px;
+    background: var(--accent);
+    color: #fff; font-size: 13.5px; font-weight: 600;
+    display: grid; place-items: center;
+    position: relative;
+    transition: background .3s ease;
+  }
+  .phone.state-fixed .buy-btn, .phone.state-live .buy-btn { background: var(--green); }
+  .tap {
+    position: absolute; right: 34px; bottom: 34px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+    opacity: 0; z-index: 6;
+    pointer-events: none;
+  }
+  .tap::after {
+    content: ""; position: absolute; inset: -8px;
+    border-radius: 50%; border: 2px solid rgba(255,255,255,0.5);
+    opacity: 0;
+  }
+  .phone.state-driving .tap { animation: tapMove 1.6s ease infinite; }
+  .phone.state-driving .tap::after { animation: tapRing 1.6s ease infinite; }
+  @keyframes tapMove { 0% { opacity: 0; transform: translateY(-8px);} 25% { opacity: 1; transform: translateY(0);} 55% { opacity: 1;} 75% { opacity: 0;} 100% { opacity: 0;} }
+  @keyframes tapRing { 0%,30% { opacity: 0; transform: scale(0.4);} 45% { opacity: 1; transform: scale(1);} 70% { opacity: 0; transform: scale(1.5);} 100% { opacity: 0;} }
+  .toast {
+    position: absolute; left: 14px; right: 14px; bottom: 74px;
+    border-radius: 10px; padding: 9px 12px;
+    font-size: 10.5px; font-family: var(--mono); line-height: 1.45;
+    opacity: 0; transform: translateY(8px);
+    transition: opacity .3s ease, transform .3s ease;
+    z-index: 4;
+  }
+  .toast.crash { background: rgba(230,51,51,0.12); border: 1px solid rgba(230,51,51,0.4); color: #FF8A8A; }
+  .toast.ok { background: rgba(34,190,82,0.12); border: 1px solid rgba(34,190,82,0.4); color: #6CE79A; }
+  .toast.upd { background: rgba(71,108,255,0.12); border: 1px solid rgba(71,108,255,0.4); color: #A9BCFF; }
+  .phone.state-crash .toast.crash { opacity: 1; transform: translateY(0); }
+  .phone.state-fixed .toast.ok { opacity: 1; transform: translateY(0); }
+  .phone.state-update .toast.upd { opacity: 1; transform: translateY(0); }
+  .phone.state-live .toast.ok { opacity: 1; transform: translateY(0); }
+  .sim-caption {
+    position: absolute; bottom: 14px; left: 0; right: 0;
+    text-align: center; font-size: 11.5px; color: var(--faint); font-family: var(--mono);
+  }
+
+  /* ============ Sections ============ */
+  section { padding: 88px 0; }
+  .section-head { text-align: center; max-width: 680px; margin: 0 auto 56px; }
+  h2 { color: var(--heading); font-size: 38px; line-height: 1.12; font-weight: 600; letter-spacing: -0.022em; margin-bottom: 14px; }
+  .section-head p { font-size: 17px; color: var(--body); }
+
+  /* Pipeline */
+  .pipeline { display: flex; align-items: flex-start; justify-content: center; gap: 0; }
+  .pipe-step { flex: 1; max-width: 220px; text-align: center; position: relative; opacity: 0; transform: translateY(12px); transition: opacity .5s ease, transform .5s ease; }
+  .pipe-step.visible { opacity: 1; transform: translateY(0); }
+  .pipe-step:nth-child(2) { transition-delay: .12s; }
+  .pipe-step:nth-child(3) { transition-delay: .24s; }
+  .pipe-step:nth-child(4) { transition-delay: .36s; }
+  .pipe-step:nth-child(5) { transition-delay: .48s; }
+  .pipe-node {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--node); border: 1px solid var(--node-border);
+    border-radius: 20px; padding: 8px 16px;
+    font-size: 13px; color: var(--heading); font-weight: 500;
+    position: relative; z-index: 2;
+  }
+  .pipe-node svg { width: 14px; height: 14px; color: var(--badge-text); flex: none; }
+  .pipe-step.done .pipe-node svg { color: var(--green); }
+  .pipe-step:not(:last-child)::after {
+    content: "";
+    position: absolute; top: 18px; left: calc(50% + 66px); right: calc(-50% + 66px);
+    height: 1px; background: #3A3D44;
+  }
+  .pipe-desc { margin-top: 16px; font-size: 13.5px; color: var(--body); line-height: 1.55; padding: 0 12px; }
+
+  /* Feature rows */
+  .feature-rows { display: flex; flex-direction: column; gap: 20px; }
+  .feature-row {
+    display: grid; grid-template-columns: 2fr 3fr; gap: 48px; align-items: center;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 44px 48px;
+    opacity: 0; transform: translateY(12px);
+    transition: opacity .5s ease, transform .5s ease;
+  }
+  .feature-row.visible { opacity: 1; transform: translateY(0); }
+  .feature-row.reverse .f-text { order: 2; }
+  .feature-row.reverse .f-shot { order: 1; }
+  .f-num { font-family: var(--mono); font-size: 12px; color: var(--faint); letter-spacing: 0.06em; display: block; margin-bottom: 12px; }
+  .f-text h3 { color: var(--heading); font-size: 26px; font-weight: 600; letter-spacing: -0.018em; margin-bottom: 10px; line-height: 1.15; }
+  .f-text p { font-size: 15.5px; color: var(--body); line-height: 1.55; }
+  .f-text code {
+    font-family: var(--mono); font-size: 13.5px; color: var(--heading);
+    background: var(--code-bg); padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border);
+  }
+
+  /* ============ Pillar visuals ============ */
+  .vis {
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--code-bg);
+    padding: 18px 20px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--body);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  .vis-head { color: var(--faint); font-size: 11px; letter-spacing: 0.04em; margin-bottom: 12px; }
+  .vis-foot {
+    margin-top: auto; padding-top: 12px; border-top: 1px solid #1B1D1F;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; color: var(--muted);
+  }
+  .vis-foot .ok { color: var(--green); }
+  .vis-foot .warn { color: var(--badge-text); }
+
+  /* shared entrance: base state is the finished frame, animation replays it */
+  .anim { animation-duration: .5s; animation-fill-mode: both; animation-play-state: paused; }
+  .feature-row.visible .anim { animation-play-state: running; }
+  @keyframes riseIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+  @keyframes growW { from { width: 0; } }
+  @keyframes growH { from { height: 4px; } }
+
+  /* 1 - skills, mcp, evals */
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+  .chip {
+    background: var(--card-2); border: 1px solid var(--node-border);
+    border-radius: 14px; padding: 4px 11px; color: var(--heading); font-size: 11px;
+    animation-name: riseIn;
+  }
+  .chip .k { color: var(--syn-purple); }
+  .evals { display: flex; flex-direction: column; gap: 7px; }
+  .eval { display: flex; align-items: center; gap: 9px; animation-name: riseIn; }
+  .eval .tick { color: var(--green); width: 10px; }
+  .eval .nm { color: var(--body); }
+  .eval .ms { margin-left: auto; color: var(--faint); }
+  .bar { height: 5px; border-radius: 3px; background: #1B1D1F; margin-top: 14px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--green); border-radius: 3px; animation-name: growW; animation-duration: 1.1s; }
+
+  /* 2 - agentic testing */
+  .steps { display: flex; flex-direction: column; gap: 8px; }
+  .step { display: flex; align-items: center; gap: 9px; animation-name: riseIn; }
+  .step .s-ico { width: 12px; color: var(--green); }
+  .step .s-arg { color: var(--syn-blue); }
+  .step.fail .s-ico { color: var(--red); }
+  .step .s-ms { margin-left: auto; color: var(--faint); }
+
+  /* 3 - fleet */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .tile {
+    background: var(--card-2); border: 1px solid var(--node-border); border-radius: 8px;
+    padding: 9px 10px; display: flex; flex-direction: column; gap: 6px;
+    animation-name: popIn;
+  }
+  .tile .t-name { color: var(--heading); font-size: 10.5px; line-height: 1.3; }
+  .tile .t-stat { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 10px; }
+  .tile .t-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+  .tile.boot .t-dot { background: var(--badge-text); animation: blink 1.2s ease infinite; }
+  .tile.boot .t-stat { color: var(--badge-text); }
+
+  /* 4 - deployment */
+  .stages { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .stage {
+    background: var(--card-2); border: 1px solid var(--node-border); border-radius: 14px;
+    padding: 5px 12px; color: var(--heading); font-size: 11px; white-space: nowrap;
+    animation-name: riseIn;
+  }
+  .stage.live { border-color: rgba(34,190,82,0.5); color: var(--green); }
+  .rail { flex: 1; height: 1px; background: #2A2C30; }
+  .rollout-label { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; margin-bottom: 7px; }
+  .rollout { height: 6px; border-radius: 3px; background: #1B1D1F; overflow: hidden; }
+  .rollout i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); animation-name: growW; animation-duration: 1.4s; }
+  .rel-rows { margin-top: 16px; display: flex; flex-direction: column; gap: 7px; }
+  .rel { display: flex; align-items: center; gap: 9px; animation-name: riseIn; }
+  .rel .r-plat { color: var(--faint); width: 58px; }
+  .rel .r-ver { color: var(--syn-blue); }
+  .rel .r-state { margin-left: auto; color: var(--green); }
+
+  /* 5 - observe */
+  .chart { display: flex; align-items: flex-end; gap: 5px; flex: 1; min-height: 92px; margin-bottom: 12px; }
+  .chart b {
+    flex: 1; border-radius: 3px 3px 0 0; background: #23262B; display: block;
+    animation-name: growH; animation-duration: .7s;
+  }
+  .chart b.hot { background: var(--red); }
+  .chart b.good { background: var(--green); }
+  .obs-marker {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--card-2); border: 1px solid var(--node-border); border-radius: 14px;
+    padding: 4px 11px; align-self: flex-start; color: var(--heading); font-size: 11px;
+    animation-name: riseIn; animation-duration: .6s;
+  }
+  .obs-marker .m-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .obs-marker .m-time { color: var(--faint); }
+
+  /* CLI section */
+  .cli-card {
+    display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center;
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 48px;
+  }
+  .cli-copy h2 { font-size: 30px; margin-bottom: 12px; }
+  .cli-copy p { font-size: 15.5px; color: var(--body); }
+  .code-block {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 20px 22px; font-family: var(--mono); font-size: 13.5px; line-height: 1.9;
+    overflow-x: auto;
+  }
+  .code-block .c { color: var(--syn-gray); }
+  .code-block .cmd { color: var(--heading); }
+  .code-block .flag { color: var(--syn-purple); }
+  .code-block .ok { color: var(--green); }
+  .code-block .url { color: var(--syn-blue); }
+
+  /* Final CTA */
+  .final {
+    text-align: center;
+    background: linear-gradient(180deg, #0b0d0e 0%, #000 100%);
+    border-top: 1px solid rgba(42,44,48,0.6);
+    padding: 96px 0;
+  }
+  .final h2 { max-width: 620px; margin: 0 auto 16px; }
+  .final p.sub { font-size: 17px; color: var(--body); max-width: 520px; margin: 0 auto 32px; }
+
+  footer { border-top: 1px solid rgba(42,44,48,0.6); padding: 28px 0; }
+  .footer-inner { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--muted); flex-wrap: wrap; gap: 12px; }
+  .footer-inner .logo { font-size: 13px; }
+  .footer-inner .logo-mark { width: 22px; height: 22px; font-size: 13px; border-radius: 6px; }
+
+  /* ============ Responsive ============ */
+  @media (max-width: 920px) {
+    .nav-links { display: none; }
+    .demo-body { grid-template-columns: 1fr; }
+    .term { border-right: none; border-bottom: 1px solid var(--border); min-height: 320px; }
+    .simside { padding: 40px 24px 48px; }
+    .pipeline { flex-direction: column; align-items: center; gap: 28px; }
+    .pipe-step { max-width: 320px; }
+    .pipe-step:not(:last-child)::after { display: none; }
+    .feature-rows { gap: 16px; }
+    .feature-row { grid-template-columns: 1fr; padding: 28px; gap: 24px; }
+    .feature-row.reverse .f-text { order: 1; }
+    .feature-row.reverse .f-shot { order: 2; }
+    .cli-card { grid-template-columns: 1fr; padding: 32px; gap: 28px; }
+  }
+  @media (max-width: 560px) {
+    h1 { font-size: 42px; }
+    h2 { font-size: 29px; }
+    .hero { padding: 60px 0 0; }
+    .nav-cta { display: none; }
+    section { padding: 64px 0; }
+    .term { font-size: 12px; padding: 18px; }
+    .vis { aspect-ratio: auto; }
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .term-line, .pipe-step, .feature-row, .recording-chip { opacity: 1 !important; transform: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <div class="logo">
+      <span class="logo-mark">E</span>
+      Expo
+    </div>
+    <div class="nav-links">
+      <a href="#pillars">Platform</a>
+      <a href="#pillars">Docs</a>
+      <a href="#cli">Pricing</a>
+      <a href="#start">Blog</a>
+    </div>
+    <div class="nav-right">
+      <a href="#start" class="nav-login">Log in</a>
+      <a href="#start" class="nav-cta">Start building</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero wrap" id="start">
+  <span class="badge"><span class="dot"></span> Mobile AI infrastructure · Preview</span>
+  <h1>Mobile AI infrastructure to build beautiful apps</h1>
+  <p class="sub">One platform for the whole loop. Skills, MCP, and evals to write it. Simulators and Macs to run it. Updates to ship it. Monitoring your agents act on.</p>
+
+  <form class="waitlist" id="waitlist-form" novalidate>
+    <input type="email" id="email" placeholder="you@company.com" aria-label="Work email" required>
+    <button type="submit" class="btn-primary">Start building</button>
+  </form>
+  <div class="form-note" id="form-note" role="status"></div>
+  <p class="sub-cta">Working on something specific? <a href="#talk">Talk to our team →</a></p>
+</header>
+
+<div class="demo-outer">
+  <div class="wrap">
+    <div class="demo-card" id="demo" aria-label="Animated demo of an agent fixing a crash, verifying it on a simulator, and shipping the update">
+      <div class="demo-head">
+        <div class="demo-head-left">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span class="demo-title">agent run 8f3d21 · storefront · production</span>
+        </div>
+        <span class="status-pill running" id="status-pill"><span class="sdot"></span><span id="status-text">Running</span></span>
+      </div>
+      <div class="demo-body">
+        <div class="term" id="term">
+          <div class="term-line" data-step="0"><span class="sym sym-cmd">$</span><span class="t-cmd">npx expo agent run <span class="flag">--task</span> "fix the checkout crash"</span></div>
+          <div class="term-line" data-step="1"><span class="sym sym-ok">✓</span><span class="t-body">Skills and MCP loaded <span class="t-dim">· expo-router, eas, observe</span></span></div>
+          <div class="term-line" data-step="2"><span class="sym sym-run">◒</span><span class="t-body"><span class="t-key">agent</span> reading Observe <span class="t-dim">· 412 sessions hit the same error</span></span></div>
+          <div class="term-line" data-step="3"><span class="sym sym-err">✗</span><span class="t-body">Reproduced on iPhone 16 Pro <span class="t-dim">·</span> <span class="t-err">RangeError at Checkout.tsx:114</span></span></div>
+          <div class="term-line" data-step="4"><span class="sym sym-run">◒</span><span class="t-body"><span class="t-key">agent</span> applying fix <span class="t-dim">· evals</span> <span class="t-val">24/24 passing</span></span></div>
+          <div class="term-line" data-step="5"><span class="sym sym-run">◒</span><span class="t-body">Verifying on a cloud simulator <span class="t-dim">· 12 steps · 0 crashes</span></span></div>
+          <div class="term-line" data-step="6"><span class="sym sym-ok">✓</span><span class="t-body"><span class="t-cmd">eas update <span class="flag">--branch</span> production</span> <span class="t-dim">· rollout</span> <span class="t-val">100%</span></span></div>
+          <div class="term-line" data-step="7"><span class="sym sym-ok">✓</span><span class="t-body">Crash-free sessions <span class="t-val">99.98%</span> <span class="t-dim">· watching for regressions</span></span></div>
+          <div class="recording-chip" id="rec-chip">
+            <span class="rec-icon"></span> session-8f3d21.mp4 <span class="arrow">→</span> <span class="pr">PR #2213</span>
+          </div>
+        </div>
+        <div class="simside">
+          <div class="phone" id="phone">
+            <div class="notch"></div>
+            <div class="screen">
+              <div class="app-bar">
+                <div class="app-title">Storefront</div>
+                <div class="app-sub">build 4f2a91c</div>
+              </div>
+              <div class="app-body">
+                <div class="sk-row"><div class="sk-thumb"></div><div class="sk-lines"><div class="sk-line"></div><div class="sk-line short"></div></div></div>
+                <div class="sk-row"><div class="sk-thumb"></div><div class="sk-lines"><div class="sk-line"></div><div class="sk-line short"></div></div></div>
+                <div class="sk-row"><div class="sk-thumb"></div><div class="sk-lines"><div class="sk-line"></div><div class="sk-line short"></div></div></div>
+                <div class="buy-btn" id="buy-btn">Place order</div>
+              </div>
+              <div class="toast crash">RangeError: Invalid array length<br>Checkout.tsx:114</div>
+              <div class="toast upd">Downloading update 1f9c2a</div>
+              <div class="toast ok">✓ Order placed</div>
+              <div class="tap"></div>
+            </div>
+          </div>
+          <div class="sim-caption" id="sim-caption">agent session · streaming</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="wrap" id="pillars">
+  <div class="section-head">
+    <h2>The loop your agent runs, end to end</h2>
+    <p>Five layers of infrastructure. Your agent moves through all of them without leaving your project.</p>
+  </div>
+
+  <div class="pipeline" id="pipeline">
+    <div class="pipe-step">
+      <span class="pipe-node">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.3L20 10l-5.8 1.7L12 17l-2.2-5.3L4 10l5.8-1.7z"/></svg>
+        Create
+      </span>
+      <p class="pipe-desc">Skills, MCP, and evals give the agent the context to write real Expo code.</p>
+    </div>
+    <div class="pipe-step">
+      <span class="pipe-node">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 19l-5-10V3"/></svg>
+        Test
+      </span>
+      <p class="pipe-desc">Building blocks it composes into runs against a real build.</p>
+    </div>
+    <div class="pipe-step">
+      <span class="pipe-node">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+        Run
+      </span>
+      <p class="pipe-desc">Simulators and Mac machines, any time, at any scale.</p>
+    </div>
+    <div class="pipe-step">
+      <span class="pipe-node">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        Deploy
+      </span>
+      <p class="pipe-desc">Builds, store submissions, and updates on one pipeline.</p>
+    </div>
+    <div class="pipe-step done">
+      <span class="pipe-node">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l4 4 5-9 4 7 5-6"/></svg>
+        Observe
+      </span>
+      <p class="pipe-desc">Real user data, back in the agent's hands, all night.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="feature-rows" id="features">
+
+    <div class="feature-row">
+      <div class="f-text">
+        <span class="f-num">01 / CREATE</span>
+        <h3>Skills, MCP, and evals</h3>
+        <p>Your agent gets the context to write code that fits your app, and the evals to show it did.</p>
+      </div>
+      <div class="f-shot">
+        <div class="vis">
+          <div class="vis-head">agent context</div>
+          <div class="chips">
+            <span class="chip anim" style="animation-delay:.05s"><span class="k">skill</span> expo-router</span>
+            <span class="chip anim" style="animation-delay:.15s"><span class="k">skill</span> design-system</span>
+            <span class="chip anim" style="animation-delay:.25s"><span class="k">mcp</span> eas</span>
+            <span class="chip anim" style="animation-delay:.35s"><span class="k">mcp</span> observe</span>
+          </div>
+          <div class="vis-head">eval suite · checkout</div>
+          <div class="evals">
+            <div class="eval anim" style="animation-delay:.5s"><span class="tick">✓</span><span class="nm">renders on cold start</span><span class="ms">340ms</span></div>
+            <div class="eval anim" style="animation-delay:.62s"><span class="tick">✓</span><span class="nm">matches design tokens</span><span class="ms">120ms</span></div>
+            <div class="eval anim" style="animation-delay:.74s"><span class="tick">✓</span><span class="nm">handles empty cart</span><span class="ms">96ms</span></div>
+            <div class="eval anim" style="animation-delay:.86s"><span class="tick">✓</span><span class="nm">recovers from a dropped request</span><span class="ms">210ms</span></div>
+          </div>
+          <div class="bar"><i class="anim" style="animation-delay:.6s"></i></div>
+          <div class="vis-foot"><span>24 / 24 passing</span><span class="ok">ready to review</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-row reverse">
+      <div class="f-text">
+        <span class="f-num">02 / TEST</span>
+        <h3>Building blocks to test it agentically</h3>
+        <p>Composable steps your agent drives against a real build, so a fix arrives with a run that proves it.</p>
+      </div>
+      <div class="f-shot">
+        <div class="vis">
+          <div class="vis-head">flow: checkout · build 4f2a91c</div>
+          <div class="steps">
+            <div class="step anim" style="animation-delay:.05s"><span class="s-ico">✓</span><span>launch <span class="s-arg">storefront</span></span><span class="s-ms">1.2s</span></div>
+            <div class="step anim" style="animation-delay:.2s"><span class="s-ico">✓</span><span>sign in as <span class="s-arg">test@expo.dev</span></span><span class="s-ms">0.8s</span></div>
+            <div class="step anim" style="animation-delay:.35s"><span class="s-ico">✓</span><span>add item to cart</span><span class="s-ms">0.4s</span></div>
+            <div class="step anim" style="animation-delay:.5s"><span class="s-ico">✓</span><span>tap <span class="s-arg">Place order</span></span><span class="s-ms">0.6s</span></div>
+            <div class="step anim" style="animation-delay:.65s"><span class="s-ico">✓</span><span>assert receipt screen</span><span class="s-ms">0.3s</span></div>
+          </div>
+          <div class="vis-foot"><span>5 steps · 0 crashes · recording saved</span><span class="ok">passed</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-row">
+      <div class="f-text">
+        <span class="f-num">03 / RUN</span>
+        <h3>Simulators and Mac machines</h3>
+        <p>The compute your agents need to run any time at any scale, from one session to hundreds in parallel.</p>
+      </div>
+      <div class="f-shot">
+        <div class="vis">
+          <div class="vis-head">fleet · agent sessions</div>
+          <div class="tiles">
+            <div class="tile anim" style="animation-delay:.05s"><span class="t-name">iPhone 16 Pro</span><span class="t-stat"><span class="t-dot"></span>running</span></div>
+            <div class="tile anim" style="animation-delay:.12s"><span class="t-name">iPhone 15</span><span class="t-stat"><span class="t-dot"></span>running</span></div>
+            <div class="tile anim" style="animation-delay:.19s"><span class="t-name">iPad Pro 13</span><span class="t-stat"><span class="t-dot"></span>running</span></div>
+            <div class="tile anim boot" style="animation-delay:.26s"><span class="t-name">iPhone SE</span><span class="t-stat"><span class="t-dot"></span>booting</span></div>
+            <div class="tile anim" style="animation-delay:.33s"><span class="t-name">Mac M4</span><span class="t-stat"><span class="t-dot"></span>build</span></div>
+            <div class="tile anim" style="animation-delay:.4s"><span class="t-name">Mac M4</span><span class="t-stat"><span class="t-dot"></span>build</span></div>
+            <div class="tile anim boot" style="animation-delay:.47s"><span class="t-name">Mac M4</span><span class="t-stat"><span class="t-dot"></span>queued</span></div>
+            <div class="tile anim" style="animation-delay:.54s"><span class="t-name">Mac M4</span><span class="t-stat"><span class="t-dot"></span>build</span></div>
+          </div>
+          <div class="vis-foot"><span>8 sessions · isolated per run</span><span class="warn">scaling</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-row reverse">
+      <div class="f-text">
+        <span class="f-num">04 / DEPLOY</span>
+        <h3>Deployment infrastructure for Expo apps</h3>
+        <p>Build, submit, and ship over-the-air updates to every user on the pipeline your team already runs.</p>
+      </div>
+      <div class="f-shot">
+        <div class="vis">
+          <div class="vis-head">release · production</div>
+          <div class="stages">
+            <span class="stage anim" style="animation-delay:.05s">build</span>
+            <span class="rail"></span>
+            <span class="stage anim" style="animation-delay:.2s">submit</span>
+            <span class="rail"></span>
+            <span class="stage live anim" style="animation-delay:.35s">update</span>
+          </div>
+          <div class="rollout-label"><span>rollout · runtime 1.14.0</span><span>100%</span></div>
+          <div class="rollout"><i class="anim" style="animation-delay:.4s"></i></div>
+          <div class="rel-rows">
+            <div class="rel anim" style="animation-delay:.7s"><span class="r-plat">ios</span><span class="r-ver">1f9c2a</span><span class="r-state">live</span></div>
+            <div class="rel anim" style="animation-delay:.82s"><span class="r-plat">android</span><span class="r-ver">1f9c2a</span><span class="r-state">live</span></div>
+          </div>
+          <div class="vis-foot"><span>rollback available for every release</span><span class="ok">shipped</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-row">
+      <div class="f-text">
+        <span class="f-num">05 / OBSERVE</span>
+        <h3>Monitoring your agents can act on</h3>
+        <p>See how people actually experience your app, and let your agents read the same data and fix things while you sleep.</p>
+      </div>
+      <div class="f-shot">
+        <div class="vis">
+          <div class="vis-head">crashes · last 24h</div>
+          <div class="chart">
+            <b class="anim" style="height:38%;animation-delay:.05s"></b>
+            <b class="anim" style="height:44%;animation-delay:.1s"></b>
+            <b class="anim" style="height:41%;animation-delay:.15s"></b>
+            <b class="anim" style="height:52%;animation-delay:.2s"></b>
+            <b class="anim hot" style="height:88%;animation-delay:.25s"></b>
+            <b class="anim hot" style="height:96%;animation-delay:.3s"></b>
+            <b class="anim hot" style="height:74%;animation-delay:.35s"></b>
+            <b class="anim" style="height:46%;animation-delay:.4s"></b>
+            <b class="anim good" style="height:30%;animation-delay:.45s"></b>
+            <b class="anim good" style="height:22%;animation-delay:.5s"></b>
+            <b class="anim good" style="height:18%;animation-delay:.55s"></b>
+            <b class="anim good" style="height:16%;animation-delay:.6s"></b>
+          </div>
+          <div class="obs-marker anim" style="animation-delay:.75s"><span class="m-dot"></span>03:14 · agent shipped update 1f9c2a<span class="m-time">while you slept</span></div>
+          <div class="vis-foot"><span>412 affected sessions · 0 in the last hour</span><span class="ok">resolved</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="wrap" id="cli">
+  <div class="cli-card">
+    <div class="cli-copy">
+      <h2>One command, the whole loop</h2>
+      <p>Point your agent at the platform from the CLI. It gets the context, the machines, and somewhere to ship. You get the run to read.</p>
+    </div>
+    <div class="code-block" aria-label="Terminal example">
+      <div><span class="c"># hand the loop to your agent</span></div>
+      <div><span class="c">$</span> <span class="cmd">npx expo agent run</span> <span class="flag">--task</span> <span class="cmd">"fix the checkout crash"</span></div>
+      <div>&nbsp;</div>
+      <div><span class="ok">✓</span> <span class="cmd">Evals 24/24</span> <span class="c">· verified on a simulator</span></div>
+      <div><span class="c">→</span> <span class="c">update live at</span> <span class="url">expo.dev/updates/1f9c2a</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="final" id="talk">
+  <div class="wrap">
+    <h2>Give your agents the infrastructure to build</h2>
+    <p class="sub">Create an account, point your agent at your app, and watch the loop close.</p>
+    <form class="waitlist" id="waitlist-form-2" novalidate>
+      <input type="email" id="email-2" placeholder="you@company.com" aria-label="Work email" required>
+      <button type="submit" class="btn-primary">Start building</button>
+    </form>
+    <div class="form-note" id="form-note-2" role="status"></div>
+    <p class="sub-cta">Prefer to chat first? <a href="mailto:hello@expo.dev?subject=Mobile%20AI%20infrastructure">Talk to our team →</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div class="logo"><span class="logo-mark">E</span> Expo</div>
+    <div>© 2026 650 Industries, Inc.</div>
+  </div>
+</footer>
+
+<script>
+  /* ---------- Signup forms ---------- */
+  function handleWaitlist(formId, inputId, noteId) {
+    var form = document.getElementById(formId);
+    var input = document.getElementById(inputId);
+    var note = document.getElementById(noteId);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var val = input.value.trim();
+      var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+      if (!valid) {
+        note.className = 'form-note';
+        note.textContent = 'Enter a valid work email to get started.';
+        input.focus();
+        return;
+      }
+      note.className = 'form-note success';
+      note.textContent = "You're in. We'll send your setup link shortly.";
+      input.value = '';
+      input.setAttribute('disabled', 'true');
+      var btn = form.querySelector('button');
+      btn.setAttribute('disabled', 'true');
+      btn.style.opacity = '0.6';
+    });
+  }
+  handleWaitlist('waitlist-form', 'email', 'form-note');
+  handleWaitlist('waitlist-form-2', 'email-2', 'form-note-2');
+
+  /* ---------- Scroll reveal ---------- */
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var revealEls = document.querySelectorAll('.pipe-step, .feature-row');
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('visible'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.25 });
+    revealEls.forEach(function (el) { io.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add('visible'); });
+  }
+
+  /* ---------- Hero demo timeline ---------- */
+  (function () {
+    var phone = document.getElementById('phone');
+    var pill = document.getElementById('status-pill');
+    var statusText = document.getElementById('status-text');
+    var recChip = document.getElementById('rec-chip');
+    var caption = document.getElementById('sim-caption');
+    var lines = Array.prototype.slice.call(document.querySelectorAll('.term-line'));
+
+    function setPhone(state) {
+      phone.className = 'phone' + (state ? ' state-' + state : '');
+    }
+
+    if (reduceMotion) {
+      lines.forEach(function (l) { l.classList.add('show'); });
+      recChip.classList.add('show');
+      pill.className = 'status-pill succeeded';
+      statusText.textContent = 'Succeeded';
+      setPhone('live');
+      caption.textContent = 'update live · watching for regressions';
+      return;
+    }
+
+    /* [delay ms, line index to show, phone state, extra fn] */
+    var timeline = [
+      [400,   0, null],
+      [1600,  1, null],
+      [2900,  2, 'driving'],
+      [4400,  3, 'crash'],
+      [6200,  4, null],
+      [7900,  5, 'driving'],
+      [9800,  6, 'update', function () { caption.textContent = 'rolling out update 1f9c2a'; }],
+      [11600, 7, 'live', function () {
+        pill.className = 'status-pill succeeded';
+        statusText.textContent = 'Succeeded';
+        caption.textContent = 'update live · watching for regressions';
+        recChip.classList.add('show');
+      }]
+    ];
+    var CYCLE = 16000;
+    var timers = [];
+
+    function markActive(idx) {
+      lines.forEach(function (l, i) { l.classList.toggle('active', i === idx); });
+    }
+
+    function run() {
+      lines.forEach(function (l) { l.classList.remove('show', 'active'); });
+      recChip.classList.remove('show');
+      pill.className = 'status-pill running';
+      statusText.textContent = 'Running';
+      caption.textContent = 'agent session · streaming';
+      setPhone(null);
+
+      timeline.forEach(function (step) {
+        timers.push(setTimeout(function () {
+          lines[step[1]].classList.add('show');
+          markActive(step[1]);
+          if (step[2] !== null) setPhone(step[2]);
+          if (step[3]) step[3]();
+        }, step[0]));
+      });
+      timers.push(setTimeout(run, CYCLE));
+    }
+
+    /* only run while visible */
+    if ('IntersectionObserver' in window) {
+      var running = false;
+      var demoIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting && !running) { running = true; run(); }
+          else if (!en.isIntersecting && running) {
+            running = false;
+            timers.forEach(clearTimeout); timers = [];
+          }
+        });
+      }, { threshold: 0.2 });
+      demoIO.observe(document.getElementById('demo'));
+    } else {
+      run();
+    }
+  })();
+</script>
+
+</body>
+</html>
